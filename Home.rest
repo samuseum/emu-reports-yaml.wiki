@@ -2,6 +2,16 @@
 YAML report filter
 ########################
 
+***************
+Setup on server
+***************
+
+The python filter  is saved to ~/utils/
+
+A symbolic link to that file is created in ~/local/etc/exports/ecatalogue/ to allow it to be used for exports from the catalogue
+
+The yaml config files are saved in ~/local/etc/reports/yaml
+
 **************************
 To configure a new report
 **************************
@@ -23,18 +33,7 @@ To configure a new report
 4. Configure the report or export like normal
 
 
-***************
-Setup on server
-***************
 
-The python filter  is saved to ~/utils/
-
-
-A symbolic link to that file is created in ~/local/etc/exports/ecatalogue/
-
-To allow it to be used for exports from the catalogue
-
-The yaml config files are saved in ~/local/etc/reports/yaml
 
 
 *************
