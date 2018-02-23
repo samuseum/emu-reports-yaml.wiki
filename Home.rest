@@ -18,7 +18,7 @@ To configure a new report
     System|Setting|Reports|Filter|[filter name]]|yaml_report.py --configfile [path to yaml config file] --output-format [csv|excel|pdf]
 
     # Example:
-    System|Setting|Reports|Filter|SAM faunal summary|yaml_report.py --configfile "/home/emu/sam/utils/yaml_reports/config_sam_fauna_summary.yaml" --output-format excel
+    System|Setting|Reports|Filter|SAM faunal summary|yaml_report.py --configfile "~/utils/yaml_reports/config_sam_fauna_summary.yaml" --output-format excel
 
 4. Configure the report or export like normal
 
@@ -27,18 +27,18 @@ To configure a new report
 Setup on server
 ***************
 
-The python filter (below) is saved to :file:`/home/emu/sam/utils/`
+The python filter  is saved to :file:`~/utils/`
 
 
-A symbolic link to that file is created in :file:`/home/emu/sam/local/etc/exports/ecatalogue/`
+A symbolic link to that file is created in :file:`~/local/etc/exports/ecatalogue/`
 
-From `/home/emu/sam/utils`::
+From `~/utils`::
 
-    ln -s /home/emu/sam/utils/yaml_report_filter.py yaml_report_filter.py
+    ln -s ~/utils/yaml_report_filter.py yaml_report_filter.py
 
 This allow it to be used for exports from the catalogue
 
-The yaml config files are saved in :file:`/home/emu/sam/local/etc/reports/yaml`
+The yaml config files are saved in :file:`~/local/etc/reports/yaml`
 
 
 
