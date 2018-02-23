@@ -27,22 +27,14 @@ To configure a new report
 Setup on server
 ***************
 
-The python filter  is saved to :file:`~/utils/`
+The python filter  is saved to ~/utils/
 
 
-A symbolic link to that file is created in :file:`~/local/etc/exports/ecatalogue/`
+A symbolic link to that file is created in ~/local/etc/exports/ecatalogue/
 
-From `~/utils`::
+To allow it to be used for exports from the catalogue
 
-    ln -s ~/utils/yaml_report_filter.py yaml_report_filter.py
-
-This allow it to be used for exports from the catalogue
-
-The yaml config files are saved in :file:`~/local/etc/reports/yaml`
-
-
-
-
+The yaml config files are saved in ~/local/etc/reports/yaml
 
 
 *************
@@ -77,48 +69,14 @@ output for the report/export
       --silent              Supress the printing of the name of any output files
                             at completion
 
-.. highlight:: python
-
-.. literalinclude:: ../../../../../../src/reports/filters/yaml_report_filter.py
 
 
 ********************
 To Validate a report
 ********************
-
-Hopefully the YAML format is reasonably clear. If a report or export is not
+If a report or export is not
 working it can be validated using a `JSON schema <http://json-schema.org/>`_ file
 
-File/schema tester
-==================
-
-You can test a report/export YAML file against the JSON schema using the
-below script::
-
-	./yaml_mapping_validator.py yaml_report_schema.json [mapping file]
-
-To test an entire directory, <DIR>::
-
-	for file in <DIR>/*.yaml
-	do
-	  ./json_mapping_validator.py yaml_report_schema.json "$file"
-	done
 
 
-Validator script
-----------------
-
-.. highlight:: python
-
-.. literalinclude:: ../../../../../../src/reports/yaml/validator/json_mapping_validator.py
-
-
-.. _report_json_schema:
-
-report JSON Schema
-==================
-
-.. highlight:: json
-
-.. literalinclude:: ../../../../../../src/reports/yaml/validator/yaml_report_schema.json
 
