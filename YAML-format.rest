@@ -1,0 +1,504 @@
+.. _yaml_based_export_report_format:
+
+###############################
+YAML based export/report format
+###############################
+
+.. highlight:: yaml
+
+
+
+The report data to be returned is described in a YAML config file. This
+describes how the elements selected in the export/report should be formatted.
+
+
+
+.. _yaml_filter:
+
+**********************
+YAML filter
+**********************
+
+The YAML filter is stored on the server at `/home/emu/sam/utils/yaml_report_filter.py`
+
+
+
+.. _yaml_config_file:
+
+****************
+YAML config file
+****************
+
+.. note::
+
+    1. Indentation is meaningful
+
+    2. Entries with a "-" before them become a python list::
+
+            - first
+            - second
+
+            [first, second]
+
+
+    3. Entries without a "-" will become a python dict::
+
+            glue: " "
+            elements:
+                - string: "."
+                - column: CatSuffix
+
+            {glue: " ", elements: [string: " ", column: CatSuffix]}
+
+YAML format::
+
+    # General heading for this file
+    ---
+    title: Title to be used for report and filename
+    totalstring: String to be used for total at start of pdf report # optional
+    columns:
+        - header:
+          glue: # optional
+          rowend: # optional
+          elements:
+            - [string|column|multiple]: column name # incorporating XPath if necessary
+            - first: [list|of|column|names] # first non-blank column returned
+            - range:
+                lower: column name # incorporating XPath if necessary
+                higher: column name # incorporating XPath if necessary
+            - conditional:
+                condition: xpath condition
+                target: column name checked with condition # incorporating XPath if necessary
+                elements: # as above, returned if condition[target] is true
+                otherwise:
+                    elements: # as above, returned if condition[target] is false
+            - table:
+                tablename: table name # incorporating XPath if necessary
+                glue: # optional
+                rowend: # optional
+                elements: # as above, returned for each row in tablename
+            - xpath: query # an xpath query (try to avoid this)
+
+.. note::
+
+    entries that include a ``elements:`` entry can be nested as far as required.
+
+    i.e. ``elements`` can include elements that also call ``elements``
+
+.. note::
+
+    for a more formal definition of the mapping format see the :ref:`report_json_schema`
+
+Optional entries currently used for ABTC
+========================================
+
+Used to duplicate each entry based on the amount of rows in a particular table.
+
+Looks at targettable and returns a copy of the record with a counter number [1, 2, 3 ...] in the node named in indicator
+
+    duplicate:
+        targettable:
+        indicator:
+
+This is used in the ABTC export for the ALA to duplicate records that have multiple tissues (tablename=Tissues) and add a number into CatSuffix.
+
+.. note::
+
+    This is a bit unrefined as yet and does not test to see if there is anything currently in Suffix
+
+
+
+
+********************
+Details of YAML file
+********************
+
+``heading``
+===========
+
+A heading for the configuration file.
+
+Proceeded with a "# " and followed by a line with three dashes and
+an empty line::
+
+    # South Australian Museum Herpetology report
+    ---
+
+
+
+``title``
+=========
+
+The report file name will be title + datetime(%y%m%d%H%M) + extension::
+
+    SAM Fauna Summary 201601251345.xlxs
+
+In the pdf report format the title appears as the title and the date as the subtitle::
+
+    title: SAM Fauna Summary
+
+
+
+``totalstring``
+===============
+
+Only used for pdf reports.
+
+The string to be used at the start of the pdf where it reports how many
+records were returned::
+
+    totalstring: Total specimens databased this month
+
+would give the output::
+
+    Total specimens databased this month: 36
+
+
+``columns``
+===========
+
+List the columns in the order they should appear in the report::
+
+    columns:
+
+Each column must have a `header:` and a `elements:` that includes at least one entry
+
++ ``header``
+
+    The column header::
+
+        - header: Registration Number
+
+
++ ``elements``
+
+    The columns and/or strings used for this value:
+
+        elements:
+
+    At least one column or string must be included.
+
+    Each element must be one of
+
+    + ``column``
+
+        Enter the EMu backend column name::
+
+            - column: CatSuffix
+
+        Examples::
+
+            - header: Alcohol number
+              elements:
+                  - column: TisAlcoholNumber
+            - header: Prefix
+              elements:
+                  - column: CatPrefix[not(parent::SouVoucherHeldRef)]
+
+        column names can include any required XPath required to identify them
+        uniquely
+
+    + ``multiple``
+
+        Enter the EMu backend column name::
+
+            - multiple:
+                    column: column name
+                    glue: optional
+
+        Used for a column when that column name may validly be present in multiple places in a record. Can be used as an alternative to table
+        for tables where only a single column is required.
+
+        Examples::
+
+            - header: Other Numbers
+              elements:
+                  - multiple:
+                        column: CatOtherNumbersValue
+                        glue: ", "
+
+    + ``string``
+
+        Enter the string to be added to the elements, in quotes::
+
+            - string: " and "
+
+        Examples::
+
+            - header: Suffix
+              elements:
+                  - conditional:
+                        condition: present
+                        target: CatSuffix[not(parent::SouVoucherHeldRef)]
+                        elements:
+                          - string: "."
+                          - column: CatSuffix[not(parent::SouVoucherHeldRef)]
+
+    + ``range``
+
+        specify two columns::
+
+            lower:
+            higher:
+
+        optional ``glue`` to specify how they should be joined (default: " - ")
+
+        Examples::
+
+            - header: Depth
+              elements:
+                - range:
+                    lower: MarDepthFromMet
+                    higher: MarDepthToMet
+
+    + ``table``
+
+        .. note::
+
+            table entries can have optional ``glue`` and ``rowend`` entries. (default is ``""`` (a blank string, _not_ a space))
+
+        + ``tablename``
+
+        the table backend name from EMu. This may be a table name
+        that you created when creating the report in EMu
+
+        + ``elements``
+
+        The elements from that table to be called
+
+        ``elements`` can include elements that also call ``elements``
+
+        .. note::
+
+            if you want to make a condition referring to another column on the
+            same row proceed it with ``../`` to specify an entry in the same
+            tuple
+
+        Examples::
+
+            - header: Tissue - storage - disposition
+              glue: " "
+              rowend: "\n"
+              elements:
+                  - table:
+                        tablename: Tissue
+                        elements:
+                          - column: TisTissue
+                          - column: TisStorageMedium
+                          - column: TisTissueDisposition
+
+            - header: Other Numbers
+              elements:
+                - table:
+                      tablename: OtherNumbers
+                      glue: " "
+                      elements:
+                        - column: CatOtherNumbersValue
+
+    + ``first``
+
+        gets the first from a list of EMu backend names of columns that returns
+        a value.
+
+        Used for things like getting the collection method from the specimen if it's recorded there otherwise from the collection event
+
+        This only works for straightforward single columns, getting the first result from columns which are in tables will need to be handled using ``conditional``
+
+        Example::
+
+            - header: Collection Method
+              elements:
+                - first: [ColCollectionMethod, LocSamplingMethod]
+
+        .. note::
+
+            If the xpath for the column contains colons::
+
+                ExpExpeditionName[ancestor::SouVoucherHeldRef]
+
+            it should be enclosed in inverted commas::
+
+                "ExpExpeditionName[ancestor::SouVoucherHeldRef]"
+
+
+    + ``conditional``
+
+        If there is a column that should only appear under particular conditions
+
+        + condition:
+
+            The XPath query condition to be applied to the target
+
+            .. note::
+
+                if there is a chance of python getting confused by the XPath
+                query enclose it in quote marks. For example `[not(text())]`
+                will be interpreted by python as a list containing `not(text())`
+
+            Examples:
+
+            + any value present: ``/text()``
+            + no value present: ``"[not(text())]"``
+            + match a string: ``/text() = 'string to match'``
+            + node present: [leave condition blank]
+            + all child nodes are blank: ``/*[not(text())]``
+            + at least one child node is not blank: ``/*[text()]``
+            + string after the "." is only one character long: ``'[string-length(substring-after(., ".")) = 1]'``
+
+            .. note::
+
+                EMu usually returns an empty node for absent values rather than
+                not returning the node at all. If in doubt run the report for representative data as an Export XML Document format report and inspect the resulting XML.
+
+            .. note::
+
+                to test for the *presence* of a node leave ``condition`` blank:
+
+                ``//CatSuffix`` is True if CatSuffix exists and false if it doesn't.
+
+            .. note::
+
+                On occasion ``first`` can be a more efficient way to describe what could be described with ``conditional``::
+
+                    - header: Family
+                      elements:
+                        - conditional:
+                            condition: /*[text()]
+                            target: IdeAcceptedRef
+                            elements:
+                              - column: ClaFamily
+                            otherwise:
+                              elements:
+                                - column: IdeCurrentFamilyLocal
+
+                Can be written as::
+
+                    - header: Family
+                      elements:
+                          - first: [IdeAcceptedRef/ClaFamily, IdeCurrentFamilyLocal]
+
+                (This only really works when the condition is ``/text()`` or similar - be sure to test the output)
+
+        + ``target``
+
+            the column that the condition checks. EMu backend column name
+
+            If there are multiple occurrences of the column specify which one is intended using XPath
+
+            + When there is only one irn: ``irn``
+            + When you specifically mean the irn under SouVoucherHeldRef: ``irn[parent::SouVoucherHeldRef]``
+            + When you specifically mean the irn _not_ under SouVoucherHeldRef: ``irn[not (parent::SouVoucherHeldRef)]``
+
+            Examples::
+
+                - header: Currently accepted name
+                  elements:
+                    - conditional:
+                        condition: "/text() != ClaCurrentNameRef/ClaScientificName/text()"
+                        target: "ClaScientificName[not(parent::ClaCurrentNameRef)]"
+                        elements:
+                          - column: "ClaCurrentNameRef/ClaScientificName"
+                - header: genus
+                  elements:
+                    - conditional:
+                        condition: /text()
+                        target: IdeAcceptedSummaryDataLocal
+                        elements:
+                          - column: IdeAcceptedRef/ClaGenus
+                        otherwise:
+                          elements:
+                            - column: IdeCurrentGenusLocal
+
+        + ``elements``
+
+            The elements to be added if the condition is met
+
+            ``elements`` can include elements that also call ``elements``
+
+            Examples::
+
+                - header: Registration Number
+                  elements:
+                    - column: CatPrefix
+                    - column: CatRegNumber
+                    - conditional:
+                        condition: /text() != ''
+                        target: CatSuffix
+                        elements:
+                            - string: "."
+                            - column: CatSuffix
+
+                - header: Suffix
+                  elements:
+                      - conditional:
+                            condition: /text() != ''
+                            target: CatSuffix[not(parent::SouVoucherHeldRef)]
+                            elements:
+                              - string: "."
+                              - column: CatSuffix[not(parent::SouVoucherHeldRef)]
+
+        + ``otherwise``
+
+            (Optional) the elements to be returned if the condition in ``condition`` is false.
+
+            Given a ``elements`` entry formed identically to others
+
+            Examples::
+
+                - header: Verbatim date collected
+                  elements:
+                      - conditional:
+                            condition: /*[text()]
+                            target: SouVoucherHeldRef
+                            elements:
+                                - column: SouVoucherHeldRef/PreVerbatimDateCollected
+                            otherwise:
+                                elements:
+                                    - column: PreVerbatimDateCollected[not(parent::SouVoucherHeldRef)]
+
+    + ``other``
+
+        An xpath query. Returns the results of the specified query run against the record. Can be used for sum and other functions
+
+        Examples::
+
+              - header: individualCount
+                elements:
+                    - conditional:
+                        condition:
+                        target: SexStageInfo/tuple/ZooSexStageCount
+                        elements:
+                          - other: 'sum((//ZooSexStageCount)[number(.) = .])'
+
+Each column can also have
+
++ ``glue``
+
+    A string to be used to stick multiple elements together.
+
+    The default is ""
+
+    .. note::
+
+        The default is an empty string *not* a space
+
+    For a table entry this is the string to be used to join the columns
+    on each row
+
+    Examples:
+
+        glue: "" (Default)  "RedLorry"
+        glue: " "           "Red Lorry"
+        glue: " and "       "Red and Lorry"
+
++ ``rowend``
+
+    A string to be used to join each row of a table together.
+
+    The default is ``""``
+
+    .. note::
+
+        The default is an empty string _not_ a space
+
+        ``"\n"`` is newline
