@@ -1,0 +1,124 @@
+########################
+YAML report filter
+########################
+
+**************************
+To configure a new report
+**************************
+
+1. Select the fields to be reported or exported in EMu
+
+2. Describe how those fields should be reported in a YAML config file (see below)
+
+3. Create the necessary Registry records to describe a new report format::
+
+    System|Setting|Reports|Action|SAM faunal summary|Launch Temp %1
+    System|Setting|Reports|Extension|SAM faunal summary|.xlsx
+    System|Setting|Reports|Name|SAM faunal summary|SAM Faunal Summary
+    System|Setting|Reports|Filter|[filter name]]|yaml_report.py --configfile [path to yaml config file] --output-format [csv|excel|pdf]
+
+    # Example:
+    System|Setting|Reports|Filter|SAM faunal summary|yaml_report.py --configfile "/home/emu/sam/utils/yaml_reports/config_sam_fauna_summary.yaml" --output-format excel
+
+4. Configure the report or export like normal
+
+
+***************
+Setup on server
+***************
+
+The python filter (below) is saved to :file:`/home/emu/sam/utils/`
+
+
+A symbolic link to that file is created in :file:`/home/emu/sam/local/etc/exports/ecatalogue/`
+
+From `/home/emu/sam/utils`::
+
+    ln -s /home/emu/sam/utils/yaml_report_filter.py yaml_report_filter.py
+
+This allow it to be used for exports from the catalogue
+
+The yaml config files are saved in :file:`/home/emu/sam/local/etc/reports/yaml`
+
+
+
+
+
+
+*************
+Python filter
+*************
+
+This python script is the filter applied to the export data to produce the
+output for the report/export
+
+.. code-block:: shell
+
+    usage: yaml_report_filter.py [-h] --configfile FILE
+                                 [--output {csv,excel,pdf,dicts,none}]
+                                 [--compress] [--silent]
+                                 filename
+
+    Given an EMu export XML file and a yaml mapping file generates the specified
+    output format
+
+    positional arguments:
+      filename              EMu XML format File to be converted
+
+    optional arguments:
+      -h, --help            show this help message and exit
+      --configfile FILE, -c FILE
+                            YAML config file
+      --output {csv,excel,pdf,dicts,none}, -o {csv,excel,pdf,dicts,none}
+                            The format for the output. Valid choices are csv,
+                            excel, dicts (return output data as dicts for further
+                            processing) and none
+      --compress            compress the result into a zip file
+      --silent              Supress the printing of the name of any output files
+                            at completion
+
+.. highlight:: python
+
+.. literalinclude:: ../../../../../../src/reports/filters/yaml_report_filter.py
+
+
+********************
+To Validate a report
+********************
+
+Hopefully the YAML format is reasonably clear. If a report or export is not
+working it can be validated using a `JSON schema <http://json-schema.org/>`_ file
+
+File/schema tester
+==================
+
+You can test a report/export YAML file against the JSON schema using the
+below script::
+
+	./yaml_mapping_validator.py yaml_report_schema.json [mapping file]
+
+To test an entire directory, <DIR>::
+
+	for file in <DIR>/*.yaml
+	do
+	  ./json_mapping_validator.py yaml_report_schema.json "$file"
+	done
+
+
+Validator script
+----------------
+
+.. highlight:: python
+
+.. literalinclude:: ../../../../../../src/reports/yaml/validator/json_mapping_validator.py
+
+
+.. _report_json_schema:
+
+report JSON Schema
+==================
+
+.. highlight:: json
+
+.. literalinclude:: ../../../../../../src/reports/yaml/validator/yaml_report_schema.json
+
