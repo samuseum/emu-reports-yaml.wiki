@@ -6,9 +6,9 @@ YAML report filter
 Report configuration
 ********************
 
-See [YAML-format ](https://github.com/samuseum/emu-reports-yaml/wiki/YAML-format) for how to write the individual report configurations.
+See `YAML-format <https://github.com/samuseum/emu-reports-yaml/wiki/YAML-format>`_ for how to write the individual report configurations.
 
-You can see examples of the reports we use in the South Australian Museum in the [sama reports](https://github.com/samuseum/emu-reports-yaml/tree/master/samareports) folder of the repository
+You can see examples of the reports we use in the South Australian Museum in the `sama reports <https://github.com/samuseum/emu-reports-yaml/tree/master/samareports>`_ folder of the repository
 
 ********************
 Setup on EMu server
@@ -68,12 +68,12 @@ output for the report/export
       -h, --help            show this help message and exit
       --configfile FILE, -c FILE
                             YAML config file
-      --output {csv,excel,pdf,dicts,none}, -o {csv,excel,pdf,dicts,none}
+      --output {csv,excel,dicts,none}, -o {csv,excel,dicts,none}
                             The format for the output. Valid choices are csv,
                             excel, dicts (return output data as dicts for further
                             processing) and none
       --compress            compress the result into a zip file
-      --silent              Supress the printing of the name of any output files
+      --silent              Suppress the printing of the name of any output files
                             at completion
 
 
