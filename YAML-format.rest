@@ -228,7 +228,7 @@ Each column must have a `header:` and a `elements:` that includes at least one e
             - header: Suffix
               elements:
                   - conditional:
-                        condition: present
+                        condition: /text()
                         target: CatSuffix[not(parent::SouVoucherHeldRef)]
                         elements:
                           - string: "."
